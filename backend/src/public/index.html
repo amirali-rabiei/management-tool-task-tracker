@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+
+    <!-- <div>
+        <input type="text" placeholder="name" id="name">
+        <input type="text" placeholder="description" id="description">
+        <input type="text" placeholder="ownerId" id="ownerId">
+    </div> -->
+
+    <hr>
+
+    <div>
+        <input type="text" placeholder="title" id="title">
+        <input type="text" placeholder="description" id="description">
+        <input type="text" placeholder="status" id="status">
+        <input type="text" placeholder="priority" id="priority">
+        <input type="text" placeholder="dueDate" id="dueDate">
+
+        <button id="projectBtn">create task</button>
+    </div>
+
+    <textarea name="" id="comment"></textarea>
+    <button id="c">add comment</button>
+    <br>
+
+
+
+    <div id="wrap"></div>
+
+
+
+
+    <script type="importmap">
+        {
+          "imports": {
+            "socket.io-client": "https://cdn.socket.io/4.8.1/socket.io.esm.min.js"
+          }
+        }
+      </script>
+
+
+
+    <script type="module">
+        import { io } from "socket.io-client";
+
+        const socket = io('http://localhost:4000/');
+
+        const title = document.getElementById('title').value
+        const description = document.getElementById('description').value
+        const status = document.getElementById('status').value
+        const priority = document.getElementById('priority').value
+        const dueDate = document.getElementById('dueDate').value
+        const wrap = document.getElementById('wrap')
+
+
+
+        const projectBtn = document.getElementById('projectBtn')
+
+        const userId = prompt("enter id")
+
+        const payload = {
+            title,
+            description,
+            status,
+            priority,
+            dueDate,
+            userId: 2,
+            projectId: 1,
+            // taskId: 'cmf2q5z6p00073rebf2ltdw4v'
+            // userEmail: 'xa@gmail.com',
+            // id: 1
+
+
+            // name: 'amir',
+            // email: 'axmir@gmail.com',
+            // password: '1234'
+        }
+
+
+        socket.emit('joinProject', payload.projectId)
+
+        socket.emit('register', userId)
+
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            // await fetch(`http://localhost:3000/projects/1/tasks/cmf2thryc0001xhflqgxlgrta`, {
+            //     method: 'get',
+            //     headers: {
+            //         "Content-type": 'application/json'
+            //     },
+            //     credentials: "include"
+            // })
+            //     .then(response => {
+            //         return response.json()
+            //     })
+            //     .then((res) => {
+            //         document.getElementById('title').value = res.title
+            //         document.getElementById('description').value = res.description
+            //         document.getElementById('status').value = res.status
+            //         document.getElementById('priority').value = res.priority
+            //         document.getElementById('dueDate').value = res.dueDate
+            //     })
+
+            // await fetch(`http://localhost:3000/projects/1/task`, {
+            //     method: 'post',
+            //     headers: {
+            //         "Content-type": 'application/json'
+            //     },
+            //     body: payload
+            // })
+            //     .then(response => {
+            //         return response.json()
+            //     })
+            //     .then((res) => {
+            //         res.forEach((i) => {
+            //             const p = document.createElement("p")
+            //             p.textContent = i.content
+
+            //             wrap.appendChild(p)
+            //         })
+            //     })
+
+
+
+        })
+
+        socket.on('notification', (data) => {
+            console.log(data)
+        })
+
+        const msg = document.getElementById('comment')
+        let content
+        msg.addEventListener("keyup", (e) => {
+            const cPayload = {
+                content: e.target.value,
+                userId: 1,
+                taskId: 'cmf2thryc0001xhflqgxlgrta'
+            }
+            document.querySelector('#c').addEventListener('click', () => {
+                socket.emit('addComment', (cPayload))
+                socket.emit('fetchComment', 'cmf2thryc0001xhflqgxlgrta')
+
+            })
+        })
+
+
+
+        socket.on('fetchComment', (data) => {
+            console.log(data)
+            data.forEach((i) => {
+                const p = document.createElement("p")
+                p.textContent = i.content
+
+                wrap.appendChild(p)
+            })
+        })
+
+        socket.on('addComment', (data) => {
+            console.log(data)
+
+        })
+        socket.emit('taskRoom')
+
+        // const projectId = '1'
+        // socket.emit('joinProject', projectId)
+
+        projectBtn.addEventListener("click", async () => {
+            socket.emit('taskCreated', payload)
+        })
+
+        socket.on('taskCreated', (data) => {
+            console.log(data)
+
+            const titles = document.createElement("h1")
+
+            titles.textContent = data.title
+
+            wrap.appendChild(titles)
+        })
+
+
+        socket.on('error', (data) => {
+            console.log(data.message)
+        })
+
+    </script>
+
+</body>
+
+</html>

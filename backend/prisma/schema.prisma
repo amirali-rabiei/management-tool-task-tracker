@@ -1,0 +1,113 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+enum Role {
+    member
+    admin
+    owner
+}
+
+model User {
+    id        Int      @id @default(autoincrement())
+    name      String
+    email     String   @unique
+    password  String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    Task         Task[]
+    memberShips  projectMember[]
+    Comment      Comment[]
+    Notification Notification[]
+    Attachment   Attachment[]
+}
+
+model Notification {
+    id        Int      @id @default(autoincrement())
+    message   String
+    userId    Int
+    isRead    Boolean  @default(false)
+    createdAt DateTime @default(now())
+
+    user User @relation(fields: [userId], references: [id])
+}
+
+model Project {
+    id          Int      @id @default(autoincrement())
+    name        String
+    description String?
+    ownerId     Int
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    members projectMember[]
+    tasks   Task[]
+}
+
+model projectMember {
+    id        Int  @id @default(autoincrement())
+    role      Role @default(member)
+    userId    Int
+    projectId Int
+
+    project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    user    User    @relation(fields: [userId], references: [id])
+}
+
+enum Status {
+    pending
+    inProgress
+    done
+}
+
+enum Priority {
+    low
+    medium
+    high
+}
+
+model Task {
+    id          String   @id @default(cuid()) @db.VarChar(30)
+    title       String
+    description String?
+    status      Status
+    priority    Priority
+    dueDate     DateTime
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    Project    Project      @relation(fields: [projectId], references: [id])
+    assignedTo User         @relation(fields: [userId], references: [id])
+    userId     Int
+    projectId  Int
+    Comment    Comment[]
+    Attachment Attachment[]
+}
+
+model Attachment {
+    id         Int      @id @default(autoincrement())
+    url        String
+    taskId     String
+    uploadedBy Int
+    createdAt  DateTime @default(now())
+
+    task Task @relation(fields: [taskId], references: [id])
+    user User @relation(fields: [uploadedBy], references: [id])
+}
+
+model Comment {
+    id        String   @id @default(cuid()) @db.VarChar(30)
+    content   String
+    userId    Int
+    taskId    String
+    createdAt DateTime @default(now())
+
+    task Task @relation(fields: [taskId], references: [id])
+    user User @relation(fields: [userId], references: [id])
+}
